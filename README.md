@@ -1,16 +1,9 @@
-# event_kampus_locato
+Deskripsi Aplikasi
 
-A new Flutter project.
+Event Kampus Locator adalah aplikasi Flutter sederhana untuk mendeteksi lokasi pengguna, menampilkan alamat melalui reverse geocoding, menghitung jarak ke event kampus, serta menampilkan posisi pada peta Google Maps dan OpenStreetMap.
 
-## Getting Started
+Aplikasi ini dibuat untuk memenuhi modul praktikum:
 
-This project is a starting point for a Flutter application.
+“Servis Lokasi, Peta (Google Maps & OSM), dan Distribusi”
+Program Studi Teknik Informatika — STMIK Widya Utama Purwokerto.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.

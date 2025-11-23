@@ -2,9 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
+import 'data.dart';
+
+// helper buat menerima koordinat dari home
+class LatLngWrapper {
+  final double lat, lng;
+  LatLngWrapper(this.lat, this.lng);
+}
 
 class OsmMapPage extends StatefulWidget {
-  const OsmMapPage({super.key});
+  final LatLngWrapper? highlightPoint;
+  const OsmMapPage({super.key, this.highlightPoint});
+
   @override
   State<OsmMapPage> createState() => _OsmMapPageState();
 }
@@ -20,33 +29,39 @@ class _OsmMapPageState extends State<OsmMapPage> {
   }
 
   Future<void> _initLocation() async {
-    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) return;
+    final enabled = await Geolocator.isLocationServiceEnabled();
+    if (!enabled) return;
 
     var perm = await Geolocator.checkPermission();
     if (perm == LocationPermission.denied) {
       perm = await Geolocator.requestPermission();
     }
-    if (perm == LocationPermission.deniedForever || perm == LocationPermission.denied) return;
+    if (perm == LocationPermission.denied ||
+        perm == LocationPermission.deniedForever) return;
 
     final p = await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.medium,
     );
 
-    setState(() {
-      _pos = p;
-    });
-
+    setState(() => _pos = p);
     _moveCamera();
   }
 
   void _moveCamera() {
-    if (_pos == null) return;
+    if (widget.highlightPoint != null) {
+      mapController.move(
+        LatLng(widget.highlightPoint!.lat, widget.highlightPoint!.lng),
+        16,
+      );
+      return;
+    }
 
-    mapController.move(
-      LatLng(_pos!.latitude, _pos!.longitude),
-      16,
-    );
+    if (_pos != null) {
+      mapController.move(
+        LatLng(_pos!.latitude, _pos!.longitude),
+        16,
+      );
+    }
   }
 
   @override
@@ -68,14 +83,57 @@ class _OsmMapPageState extends State<OsmMapPage> {
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             userAgentPackageName: 'com.example.event_kampus_locator',
           ),
+
+          /// ------------------------------
+          /// MARKERS (pakai 'child:' sekarang)
+          /// ------------------------------
           MarkerLayer(
             markers: [
+              // marker user
               Marker(
                 point: center,
                 width: 40,
                 height: 40,
-                child: const Icon(Icons.location_pin, color: Colors.red, size: 40),
+                child: const Icon(
+                  Icons.location_pin,
+                  color: Colors.blue,
+                  size: 40,
+                ),
               ),
+
+              // marker events
+              for (var e in events)
+                Marker(
+                  point: LatLng(e['lat'], e['lng']),
+                  width: 40,
+                  height: 40,
+                  child: GestureDetector(
+                    onTap: () {
+                      final dist = _pos != null
+                          ? distanceM(_pos!, e).toStringAsFixed(0)
+                          : 'N/A';
+
+                      showDialog(
+                        context: context,
+                        builder: (_) => AlertDialog(
+                          title: Text(e['title']),
+                          content: Text('Jarak dari Anda: $dist m'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('OK'),
+                            )
+                          ],
+                        ),
+                      );
+                    },
+                    child: const Icon(
+                      Icons.location_on,
+                      color: Colors.red,
+                      size: 36,
+                    ),
+                  ),
+                ),
             ],
           ),
         ],

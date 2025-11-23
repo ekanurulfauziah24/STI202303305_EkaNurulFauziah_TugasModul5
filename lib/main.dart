@@ -5,6 +5,7 @@ import 'package:geocoding/geocoding.dart' as gc;
 
 import 'map_page.dart';
 import 'osm_map_page.dart';
+import 'data.dart';
 
 void main() => runApp(const MyApp());
 
@@ -115,6 +116,48 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  void _showEventList() {
+    if (_pos == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tekan Get Current dulu untuk melihat jarak ke event.')),
+      );
+      return;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      builder: (_) => SizedBox(
+        height: 320,
+        child: buildEventList(_pos!),
+      ),
+    );
+  }
+
+  Widget buildEventList(Position me) {
+    final items = events.map((e) {
+      final d = distanceM(me, e);
+      return ListTile(
+        leading: const Icon(Icons.event),
+        title: Text(e['title'] as String),
+        subtitle: Text('${d.toStringAsFixed(0)} m dari lokasi Anda'),
+        trailing: TextButton(
+          child: const Text('Navigate'),
+          onPressed: () {
+            // buka OSM page, move camera ke event
+            Navigator.pop(context);
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => OsmMapPage(
+                highlightPoint: LatLngWrapper(e['lat'] as double, e['lng'] as double),
+              )),
+            );
+          },
+        ),
+      );
+    }).toList();
+    return ListView(children: items);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -166,6 +209,11 @@ class _HomePageState extends State<HomePage> {
                   ),
                   icon: const Icon(Icons.map_outlined),
                   label: const Text('OSM'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _showEventList,
+                  icon: const Icon(Icons.list),
+                  label: const Text('Daftar Event'),
                 ),
               ],
             ),
